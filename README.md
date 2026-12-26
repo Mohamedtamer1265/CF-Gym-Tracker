@@ -9,7 +9,7 @@ It shows gyms solved **as a team**, **unsolved gyms**, and allows filtering by d
   - **All Gyms** – see everything.
   - **Solved By Team** – gyms solved together by all handles.
   - **Unsolved** – gyms not solved by any of the handles.
-- 🎯 Difficulty filter (2–5).
+- 🎯 Difficulty filter (1–5).
 - 🎲 Random Gym button for quick practice.
 - 📊 Tracks team vs solo solves (`teamName` or `"practice"`).
 - ⚡ Fast response with cached gyms.
@@ -39,6 +39,16 @@ npm run dev
 ```
 
 🎉 The application will be running at **http://localhost:8080**
+
+Vercel builds this project with Node.js 26 (see `engines` in `package.json`).
+
+## Updating the gym list
+```bash
+npm run fetch-gyms
+```
+
+This downloads the latest public gyms from Codeforces into
+`server/model/gyms.json`. Commit the file to publish the new list.
 
 ## Using private group gyms
 
@@ -95,3 +105,7 @@ git push origin feature/your-feature-name
 Go to the original repository and click "New Pull Request" to submit your changes for review.
 
 Thank you for contributing to our project! 🚀
+
+## 📬 Contact
+
+[Mohamed Tamer on LinkedIn](https://www.linkedin.com/in/mohamed-tamer-ba32b51ba/)

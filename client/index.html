@@ -6,6 +6,7 @@
     <script defer src="script.js"></script>
     <link rel="icon" type="image/png" href="./assets/Icons.png" />
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css" />
     <title>CF Gym Tracker</title>
 
     <!-- Google tag (gtag.js) -->
@@ -27,111 +28,191 @@
   <script defer src="/_vercel/insights/script.js"></script>
   </head>
 
-  <body class="bg-gray-900 text-gray-100 min-h-screen p-6">
-    <div
-      class="bg-gray-800 border border-gray-700 p-4 rounded-lg mb-6 text-gray-200 text-center"
+  <body class="bg-gray-900 text-gray-100 min-h-screen p-4 sm:p-6">
+    <header
+      class="max-w-6xl mx-auto mb-8 mt-2 sm:mt-6 grid gap-6 md:grid-cols-2 items-center"
     >
-      <h1 class="text-3xl font-bold text-yellow-400 mb-2">CF Gym Tracker</h1>
-      <p>
-        This website helps you get the gyms that these handles solved together
-        as a team, and also provides the unsolved gyms by all these handles.
-      </p>
-    </div>
+      <div>
+        <h1
+          class="text-5xl sm:text-6xl font-extrabold tracking-tight leading-none text-yellow-400 mb-4"
+        >
+          CF Gym Tracker
+        </h1>
+        <p class="text-lg text-gray-300 max-w-md">
+          Load the bar with your team’s handles. See the gyms you solved
+          together, or the ones none of you have solved yet.
+        </p>
+      </div>
+      <div>
+        <div
+          id="barbell"
+          class="barbell"
+          role="button"
+          tabindex="0"
+          aria-label="Lift the barbell"
+          aria-describedby="barCaption"
+        >
+          <div id="platesLeft" class="side side-left"></div>
+          <div class="grip"></div>
+          <div id="platesRight" class="side"></div>
+        </div>
+        <p id="barCaption" class="text-center text-gray-400"></p>
+      </div>
+    </header>
 
     <div class="max-w-6xl mx-auto">
       <!-- Controls -->
-      <div class="mb-6 grid grid-cols-1 md:grid-cols-5 gap-4">
-        <!-- Gym source -->
-        <select
-          id="gymSource"
-          class="p-2 rounded bg-gray-800 border border-gray-700"
+      <div class="mb-6 p-5 rounded-lg bg-gray-800 border border-gray-700">
+        <!-- Handles: each one becomes a chip (see script.js) -->
+        <label for="handles" class="block mb-1 text-sm font-medium text-gray-300">Codeforces handles</label>
+        <div
+          id="handlesBox"
+          class="flex flex-wrap items-center gap-2 min-h-[2.75rem] px-2 py-1.5 rounded-md bg-gray-900 border border-gray-600 cursor-text focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500"
         >
-          <option value="public" selected>Public gyms</option>
-          <option value="group">Private gyms in a group</option>
-        </select>
-        <!-- Handles -->
-        <input
-          id="handles"
-          type="text"
-          placeholder="Enter handles (comma separated)"
-          class="p-2 rounded bg-gray-800 border border-gray-700"
-        />
-        <!-- Difficulty -->
-        <select
-          id="difficulty"
-          class="p-2 rounded bg-gray-800 border border-gray-700 text-white"
-        >
-          <option value="" disabled selected hidden>Select Difficulty</option>
-          <option value="all">All</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-        <!-- Mode -->
-        <select
-          id="mode"
-          class="p-2 rounded bg-gray-800 border border-gray-700"
-        >
-          <option value="" disabled selected hidden>Select Mode</option>
-          <option value="all">All Gyms</option>
-          <option value="team">Solved By Team</option>
-          <option value="unsolved">Unsolved</option>
-        </select>
-        <!-- Get Gyms -->
-        <button
-          id="getGymsBtn"
-          class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded font-semibold"
-        >
-          Get Gyms
-        </button>
-        <!-- Random Gym -->
-        <button
-          id="randomGymBtn"
-          class="bg-purple-600 hover:bg-purple-500 px-4 py-2 rounded font-semibold"
-        >
-          🎲 Random Gym
-        </button>
-      </div>
+          <ul id="handleChips" class="contents" aria-label="Added handles"></ul>
+          <input
+            id="handles"
+            type="text"
+            placeholder="Type a handle and press Enter"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="done"
+            class="flex-1 min-w-[10rem] px-1 py-1 bg-transparent text-white placeholder-gray-400 focus:outline-none"
+          />
+        </div>
 
-      <div
-        id="groupCredentials"
-        class="hidden mb-6 rounded-lg border border-yellow-700 bg-yellow-900/30 p-4"
-      >
-        <p class="mb-3 text-sm text-yellow-200">
-          Group mode requires an account with access to the group. You are
-          fully responsible for the Codeforces group code, API key, and secret
-          you enter. They are sent only for this request and are not saved by
-          this application.
-        </p>
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <input
-            id="groupCode"
-            type="text"
-            placeholder="Codeforces group code"
-            autocomplete="off"
-            class="p-2 rounded bg-gray-800 border border-gray-700"
-          />
-          <input
-            id="apiKey"
-            type="text"
-            placeholder="Codeforces API key"
-            autocomplete="off"
-            class="p-2 rounded bg-gray-800 border border-gray-700"
-          />
-          <input
-            id="apiSecret"
-            type="password"
-            placeholder="Codeforces API secret"
-            autocomplete="off"
-            class="p-2 rounded bg-gray-800 border border-gray-700"
-          />
+        <div class="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_1.2fr_1fr] gap-5">
+          <fieldset>
+            <legend class="mb-1 text-sm font-medium text-gray-300">Mode</legend>
+            <div class="flex gap-1 p-1 rounded-md bg-gray-900 border border-gray-600">
+              <label class="option"
+                ><input type="radio" name="mode" value="all" checked /><span
+                  >All Gyms</span
+                ></label
+              >
+              <label class="option"
+                ><input type="radio" name="mode" value="team" /><span
+                  >Solved By Team</span
+                ></label
+              >
+              <label class="option"
+                ><input type="radio" name="mode" value="unsolved" /><span
+                  >Unsolved</span
+                ></label
+              >
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="mb-1 text-sm font-medium text-gray-300">Difficulty</legend>
+            <div class="flex gap-1 p-1 rounded-md bg-gray-900 border border-gray-600">
+              <label class="option"
+                ><input type="radio" name="difficulty" value="all" checked /><span
+                  >All</span
+                ></label
+              >
+              <label class="option"
+                ><input type="radio" name="difficulty" value="1" /><span
+                  >1</span
+                ></label
+              >
+              <label class="option"
+                ><input type="radio" name="difficulty" value="2" /><span
+                  >2</span
+                ></label
+              >
+              <label class="option"
+                ><input type="radio" name="difficulty" value="3" /><span
+                  >3</span
+                ></label
+              >
+              <label class="option"
+                ><input type="radio" name="difficulty" value="4" /><span
+                  >4</span
+                ></label
+              >
+              <label class="option"
+                ><input type="radio" name="difficulty" value="5" /><span
+                  >5</span
+                ></label
+              >
+            </div>
+          </fieldset>
+          <div>
+            <label for="gymSource" class="block mb-1 text-sm font-medium text-gray-300">Source</label>
+            <select
+              id="gymSource"
+              class="h-[3.125rem] w-full px-3 rounded-md bg-gray-900 border border-gray-600 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="public" selected>Public gyms</option>
+              <option value="group">Private gyms in a group</option>
+            </select>
+          </div>
+        </div>
+
+        <div
+          id="groupCredentials"
+          class="hidden mt-4 rounded-md border border-yellow-700 bg-yellow-900/30 p-4"
+        >
+          <p class="mb-3 text-sm text-yellow-200">
+            Group mode requires an account with access to the group. You are
+            fully responsible for the Codeforces group code, API key, and secret
+            you enter. They are sent only for this request and are not saved by
+            this application.
+          </p>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+              <label for="groupCode" class="block mb-1 text-sm font-medium text-gray-300">Group code</label>
+              <input
+                id="groupCode"
+                type="text"
+                placeholder="Codeforces group code"
+                autocomplete="off"
+                class="h-11 w-full px-3 rounded-md bg-gray-900 border border-gray-600 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label for="apiKey" class="block mb-1 text-sm font-medium text-gray-300">API key</label>
+              <input
+                id="apiKey"
+                type="text"
+                placeholder="Codeforces API key"
+                autocomplete="off"
+                class="h-11 w-full px-3 rounded-md bg-gray-900 border border-gray-600 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label for="apiSecret" class="block mb-1 text-sm font-medium text-gray-300">API secret</label>
+              <input
+                id="apiSecret"
+                type="password"
+                placeholder="Codeforces API secret"
+                autocomplete="off"
+                class="h-11 w-full px-3 rounded-md bg-gray-900 border border-gray-600 text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col sm:flex-row gap-3">
+          <button
+            id="getGymsBtn"
+            class="h-11 px-8 rounded-md font-semibold bg-blue-600 hover:bg-blue-500"
+          >
+            Get Gyms
+          </button>
+          <button
+            id="randomGymBtn"
+            class="h-11 px-6 rounded-md font-semibold bg-purple-600 hover:bg-purple-500"
+          >
+            🎲 Random Gym
+          </button>
         </div>
       </div>
 
       <div
         id="warningBox"
-        class="hidden bg-red-600 text-white p-2 rounded mb-2"
+        class="hidden bg-red-600 text-white px-4 py-3 rounded-md mb-4"
       ></div>
 
       <!-- Loading -->
@@ -139,26 +220,43 @@
         id="loading"
         class="hidden flex flex-col items-center justify-center gap-2 mb-6"
       >
-        <div
-          class="w-12 h-12 border-4 border-yellow-400 border-dashed rounded-full animate-spin"
-        ></div>
-        <p class="text-yellow-400 font-semibold text-lg animate-pulse">
+        <div class="press my-4" aria-hidden="true"></div>
+        <p class="text-yellow-400 font-semibold text-lg">
           Loading gyms...
         </p>
       </div>
 
+      <!-- Random pick -->
+      <div
+        id="randomPick"
+        class="hidden mb-6 p-5 rounded-lg bg-purple-900/40 border border-purple-600 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div class="min-w-0">
+          <p id="randomName" class="text-xl font-bold text-white"></p>
+          <div id="randomLevel" class="mt-2"></div>
+        </div>
+        <a
+          id="randomLink"
+          target="_blank"
+          rel="noopener"
+          class="shrink-0 px-6 py-2.5 rounded-md font-semibold text-center bg-purple-600 hover:bg-purple-500"
+          >Start this gym</a
+        >
+      </div>
+
       <!-- Table -->
-      <div class="overflow-x-auto">
-        <table id="gymsTable" class="table-auto w-full border-collapse">
-          <thead>
+      <h2 id="resultCount" class="mb-3 text-2xl font-bold" aria-live="polite"></h2>
+      <div class="overflow-x-auto rounded-lg border border-gray-700">
+        <table id="gymsTable" data-mode="all" class="table-auto w-full border-collapse">
+          <thead class="bg-gray-800">
             <tr>
               <th class="px-4 py-2 text-left text-gray-300">Contest</th>
-              <th class="px-4 py-2 text-left text-gray-300">Team</th>
+              <th class="px-4 py-2 text-left text-gray-300 checked-only team-only">Team</th>
               <th class="px-4 py-2 text-left text-gray-300">Difficulty</th>
-              <th class="px-4 py-2 text-left text-gray-300">Status</th>
+              <th class="px-4 py-2 text-left text-gray-300 checked-only">Status</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="divide-y divide-gray-800">
             <!-- Filled dynamically by script.js -->
           </tbody>
         </table>
@@ -168,18 +266,41 @@
       <div class="flex justify-between items-center mt-4">
         <button
           id="prevPage"
-          class="px-4 py-2 bg-gray-700 rounded disabled:opacity-50"
+          class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-md disabled:opacity-50 disabled:hover:bg-gray-700"
         >
           Prev
         </button>
         <span id="pageInfo" class="text-gray-300">Page 1</span>
         <button
           id="nextPage"
-          class="px-4 py-2 bg-gray-700 rounded disabled:opacity-50"
+          class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-md disabled:opacity-50 disabled:hover:bg-gray-700"
         >
           Next
         </button>
       </div>
+
+      <!-- Links -->
+      <footer
+        class="mt-8 pt-4 border-t border-gray-700 text-center text-gray-400"
+      >
+        Want to contribute?
+        <a
+          href="https://github.com/Mohamedtamer1265/CF-Gym-Tracker"
+          target="_blank"
+          rel="noopener"
+          class="text-blue-400 hover:text-blue-300"
+          >GitHub repo</a
+        >
+        <span class="mx-2">|</span>
+        Want to get in touch?
+        <a
+          href="https://www.linkedin.com/in/mohamed-tamer-ba32b51ba/"
+          target="_blank"
+          rel="noopener"
+          class="text-blue-400 hover:text-blue-300"
+          >LinkedIn</a
+        >
+      </footer>
     </div>
   </body>
 </html>

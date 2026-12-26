@@ -30,7 +30,17 @@ const getApiUrl = (method, params, credentials) => {
 };
 
 const request = async (method, params, credentials) => {
-  const { data } = await axios.get(getApiUrl(method, params, credentials));
+  let data;
+  try {
+    ({ data } = await axios.get(getApiUrl(method, params, credentials)));
+  } catch (err) {
+    // Codeforces explains bad handles, keys, etc. in the response body
+    const comment = err.response?.data?.comment;
+    if (!comment) throw err;
+    const error = new Error(comment);
+    error.statusCode = 400;
+    throw error;
+  }
   if (data.status !== "OK") {
     throw new Error(data.comment || `Codeforces API request failed: ${method}`);
   }

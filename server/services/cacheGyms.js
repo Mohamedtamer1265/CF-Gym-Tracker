@@ -37,6 +37,23 @@ export function getGyms() {
   return mapToObject(gymsCache);
 }
 
+// Always downloads the list from Codeforces and overwrites gyms.json.
+export async function updateGymsFile() {
+  const gymsArray = await fetchGyms();
+  if (!gymsArray?.length) throw new Error("Codeforces returned no gyms");
+  gymsCache = arrayToMap(gymsArray);
+
+  const dataToSave = {
+    timestamp: Date.now(),
+    gyms: mapToObject(gymsCache),
+    count: gymsCache.size,
+  };
+  fs.writeFileSync(GYMS_FILE, JSON.stringify(dataToSave, null, 2));
+
+  console.log(`Gyms cache updated with ${gymsCache.size} gyms`);
+  return dataToSave;
+}
+
 export async function refreshGymsNow() {
   try {
     if (fs.existsSync(GYMS_FILE)) {
@@ -57,21 +74,7 @@ export async function refreshGymsNow() {
       }
     }
 
-    // Fetch fresh gyms from API
-    const gymsArray = await fetchGyms();
-    gymsCache = arrayToMap(gymsArray);
-
-    
-    const gymsObj = mapToObject(gymsCache);
-    const dataToSave = {
-      timestamp: Date.now(),
-      gyms: gymsObj,
-      count: gymsCache.size,
-    };
-    fs.writeFileSync(GYMS_FILE, JSON.stringify(dataToSave, null, 2));
-
-    console.log(`Gyms cache updated with ${gymsCache.size} gyms`);
-    return dataToSave;
+    return await updateGymsFile();
   } catch (err) {
     console.error("Failed to refresh gyms:", err);
     return { timestamp: Date.now(), gyms: {}, count: 0 };

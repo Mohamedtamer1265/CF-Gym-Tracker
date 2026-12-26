@@ -1,0 +1,227 @@
+/* Tailwind handles layout; this file holds the barbell parts.
+   Plate colours are the site's own yellow, blue, purple, green and red. */
+.plate-0 { --plate: #facc15; --ink: #111827; }
+.plate-1 { --plate: #2563eb; --ink: #ffffff; }
+.plate-2 { --plate: #9333ea; --ink: #ffffff; }
+.plate-3 { --plate: #15803d; --ink: #ffffff; }
+.plate-4 { --plate: #dc2626; --ink: #ffffff; }
+
+/* Header barbell: one pair of plates per handle */
+.barbell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 9.5rem;
+  z-index: 10;
+  border-radius: 8px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Phones: swipe up/down still scrolls, sideways drags, tap lifts */
+  touch-action: pan-y;
+}
+
+.barbell.held {
+  cursor: grabbing;
+}
+
+.barbell:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 4px;
+}
+
+/* The bar can swing past the page edge without adding a scrollbar */
+body {
+  overflow-x: clip;
+}
+
+.barbell::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 10px;
+  transform: translateY(-50%);
+  border-radius: 5px;
+  background: #6b7280;
+}
+
+.side {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.side-left {
+  flex-direction: row-reverse;
+}
+
+/* Collar that the plates rest against */
+.side::before {
+  content: "";
+  width: 10px;
+  height: 30px;
+  border-radius: 3px;
+  background: #9ca3af;
+}
+
+.grip {
+  width: 4.5rem;
+}
+
+.plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  padding-block: 0.5rem;
+  border-radius: 6px;
+  background: var(--plate);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.plate span {
+  max-height: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.side-left .plate span {
+  transform: rotate(180deg);
+}
+
+.plate.new {
+  animation: load 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.side-left .plate.new {
+  --from: -3rem;
+}
+
+@keyframes load {
+  from {
+    transform: translateX(var(--from, 3rem));
+    opacity: 0;
+  }
+}
+
+/* Matches a handle chip to its plate */
+.swatch {
+  width: 6px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--plate);
+}
+
+/* Difficulty: one bigger plate per level on a small bar */
+.weights {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: 54px;
+  height: 26px;
+  padding-left: 6px;
+  background: linear-gradient(#4b5563, #4b5563) center / 100% 3px no-repeat;
+}
+
+.weights i {
+  width: 6px;
+  border-radius: 2px;
+  background: #facc15;
+}
+
+/* Mode and difficulty pickers */
+.option {
+  position: relative;
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+
+.option input {
+  position: absolute;
+  opacity: 0;
+}
+
+.option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 2.5rem;
+  padding-inline: 0.4rem;
+  border-radius: 6px;
+  color: #d1d5db;
+  font-weight: 600;
+  text-align: center;
+}
+
+.option:hover span {
+  background: #374151;
+}
+
+.option input:checked + span {
+  background: #facc15;
+  color: #111827;
+}
+
+.option input:focus-visible + span {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+/* Nothing was checked in "All Gyms", so those columns have nothing to say */
+[data-mode="all"] .checked-only,
+[data-mode="unsolved"] .team-only {
+  display: none;
+}
+
+/* Loading: a bar being pressed */
+.press {
+  width: 7rem;
+  height: 2.75rem;
+  background:
+    linear-gradient(#facc15, #facc15) 14px 50% / 10px 100% no-repeat,
+    linear-gradient(#facc15, #facc15) calc(100% - 14px) 50% / 10px 100% no-repeat,
+    linear-gradient(#facc15, #facc15) 2px 50% / 8px 60% no-repeat,
+    linear-gradient(#facc15, #facc15) calc(100% - 2px) 50% / 8px 60% no-repeat,
+    linear-gradient(#6b7280, #6b7280) center / 100% 5px no-repeat;
+  animation: press 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes press {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+@media (max-width: 40rem) {
+  .plate {
+    width: 1.4rem;
+  }
+  .grip {
+    width: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate.new,
+  .press {
+    animation: none;
+  }
+}
+
+@media (min-width: 23rem) {
+  .option span {
+    white-space: nowrap;
+  }
+}

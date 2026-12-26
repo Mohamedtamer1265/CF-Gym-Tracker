@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "nodemon server/index.js"
+    "dev": "nodemon server/index.js",
+    "fetch-gyms": "node server/scripts/fetchGyms.js"
   },
   "keywords": [],
   "author": "",
   "engines": {
-    "node": "20.19.4"
+    "node": "26.x"
   },
   "license": "ISC",
   "description": "",
